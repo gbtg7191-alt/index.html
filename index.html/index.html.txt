@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لعبة الفرق - ألعاب تراوف</title>
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: #111;
+  }
+  .container {
+    text-align: center;
+    width: 90%;
+    max-width: 1000px;
+    background-color: #222;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 0 30px #0f0;
+    color: white;
+  }
+  h1 { margin-bottom: 20px; }
+  .teams { display: flex; justify-content: space-around; margin-bottom: 20px; }
+  .team { padding: 10px; border-radius: 10px; width: 30%; text-align: center; font-weight: bold; color: white; }
+  #gameBoard { display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px; }
+  .questionBox {
+    background-color: #444;
+    padding: 50px;
+    font-size: 1.5em;
+    border-radius: 15px;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100px;
+    transition: 0.3s;
+  }
+  .questionBox:hover { transform: scale(1.05); }
+  #startBtn { padding: 15px 30px; margin-bottom: 20px; font-size: 1.2em; border-radius: 10px; border: none; cursor: pointer; background-color: #0f0; font-weight: bold; }
+  #questionModal {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.9);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    font-size: 2em;
+    text-align: center;
+    padding: 20px;
+    z-index: 1000;
+  }
+  #questionText { background-color: #333; padding: 30px; border-radius: 15px; max-width: 80%; margin: auto; }
+  #closeModal {
+    margin-top: 20px; padding: 15px 30px; font-size: 1.2em;
+    border: none; border-radius: 10px; cursor: pointer; background-color: #0f0; font-weight: bold;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>لعبة الفرق - ألعاب تراوف</h1>
+  <input type="text" id="team1Name" placeholder="اسم الفريق الأخضر">
+  <input type="text" id="team2Name" placeholder="اسم الفريق الأزرق">
+  <input type="text" id="team3Name" placeholder="اسم الفريق الأحمر">
+  <br><br>
+  <button id="startBtn">ابدأ</button>
+
+  <div class="teams">
+    <div class="team" id="team1">الأخضر: 0 نقاط</div>
+    <div class="team" id="team2">الأزرق: 0 نقاط</div>
+    <div class="team" id="team3">الأحمر: 0 نقاط</div>
+  </div>
+
+  <div id="gameBoard"></div>
+</div>
+
+<div id="questionModal">
+  <div id="questionText"></div>
+  <button id="closeModal">أغلق</button>
+</div>
+
+<script>
+let teams = [
+  {name:'الأخضر', score:0, color:'#0f0'},
+  {name:'الأزرق', score:0, color:'#00f'},
+  {name:'الأحمر', score:0, color:'#f00'}
+];
+
+let currentTeam = 0;
+const gameBoard = document.getElementById('gameBoard');
+const modal = document.getElementById('questionModal');
+const questionText = document.getElementById('questionText');
+const closeModal = document.getElementById('closeModal');
+
+const questions = [
+  {q:'كم هو 2+2؟', answer:'4', discount:false},
+  {q:'ما لون السماء؟', answer:'أزرق', discount:false},
+  {q:'خصم 5 نقاط من الفريق', answer:'صح', discount:true},
+  {q:'كم عدد أيام الأسبوع؟', answer:'7', discount:false},
+  {q:'خصم 3 نقاط من الفريق', answer:'صح', discount:true},
+  // يمكن إضافة المزيد من الأسئلة
+];
+
+document.getElementById('startBtn').addEventListener('click',()=>{
+  teams[0].name = document.getElementById('team1Name').value || 'الأخضر';
+  teams[1].name = document.getElementById('team2Name').value || 'الأزرق';
+  teams[2].name = document.getElementById('team3Name').value || 'الأحمر';
+  updateTeamScores();
+  createQuestionBoxes();
+  document.body.style
